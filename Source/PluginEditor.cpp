@@ -196,10 +196,10 @@ StripEditor::StripEditor (StripProcessor& p) : juce::AudioProcessorEditor (p), p
     if (auto* c = getConstrainer())
     {
         c->setFixedAspectRatio ((double) UW / (double) UH);
-        c->setSizeLimits ((int) std::lround (UW * 0.6f), (int) std::lround (UH * 0.6f),
-                          (int) std::lround (UW * 1.5f), (int) std::lround (UH * 1.5f));
+        c->setSizeLimits ((int) std::lround (UW * StripProcessor::UI_MIN), (int) std::lround (UH * StripProcessor::UI_MIN),
+                          (int) std::lround (UW * StripProcessor::UI_MAX), (int) std::lround (UH * StripProcessor::UI_MAX));
     }
-    Z = juce::jlimit (0.6f, 1.5f, proc.uiScale);
+    Z = juce::jlimit (StripProcessor::UI_MIN, StripProcessor::UI_MAX, proc.uiScale);
     setSize ((int) std::lround (UW * Z), (int) std::lround (UH * Z));
     startTimerHz (30);
 }
@@ -287,7 +287,7 @@ void StripEditor::resized()
 {
     if (getWidth() <= 0) return;
     Z = (float) getWidth() / (float) UW;
-    proc.uiScale = juce::jlimit (0.6f, 1.5f, Z);
+    proc.uiScale = juce::jlimit (StripProcessor::UI_MIN, StripProcessor::UI_MAX, Z);
     auto box = [this] (juce::Component& c, juce::Rectangle<float> r) { c.setBounds ((r * Z).toNearestInt()); };
     for (int k = 0; k < 10; ++k)
         box (knob[k], { KNOBS[k].x - KHALF, KNOBS[k].y - KHALF, KHALF * 2.0f, KHALF * 2.0f });
@@ -352,7 +352,7 @@ void StripEditor::mouseDown (const juce::MouseEvent& e)
     if (! e.mods.isPopupMenu()) return;
     juce::PopupMenu m;
     m.addSectionHeader ("Panel size");
-    static const int pct[] = { 60, 75, 100, 125, 150 };
+    static const int pct[] = { 50, 60, 75, 100, 125, 150 };
     const float most = largestScale();
     for (int v : pct) m.addItem (v, juce::String (v) + "%", (float) v / 100.0f <= most + 0.001f, std::abs (proc.uiScale * 100.0f - (float) v) < 1.0f);
     m.addSeparator();
@@ -370,13 +370,13 @@ void StripEditor::mouseDown (const juce::MouseEvent& e)
 float StripEditor::largestScale() const
 {
     const auto* d = juce::Desktop::getInstance().getDisplays().getDisplayForRect (getScreenBounds());
-    if (d == nullptr) return 1.5f;
-    return juce::jlimit (0.6f, 1.5f, (float) (d->userArea.getHeight() - 60) / (float) UH);
+    if (d == nullptr) return StripProcessor::UI_MAX;
+    return juce::jlimit (StripProcessor::UI_MIN, StripProcessor::UI_MAX, (float) (d->userArea.getHeight() - 60) / (float) UH);
 }
 
 void StripEditor::setZoom (float scale)
 {
-    proc.uiScale = std::isfinite (scale) ? juce::jlimit (0.6f, juce::jmax (0.6f, largestScale()), scale) : 0.75f;
+    proc.uiScale = std::isfinite (scale) ? juce::jlimit (StripProcessor::UI_MIN, juce::jmax (StripProcessor::UI_MIN, largestScale()), scale) : StripProcessor::UI_DEFAULT;
     Z = proc.uiScale;
     setSize ((int) std::lround (UW * Z), (int) std::lround (UH * Z));
     resized();

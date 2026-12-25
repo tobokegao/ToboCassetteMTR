@@ -209,6 +209,38 @@ inline double trimR(double gainDb) {       // total preamp gain (incl. x0.82) ->
     return std::max(44e3 / std::max(g - 1.0, 1e-9) - 120.0, 0.0);
 }
 
+// The clipping of the strip at 4 times 96 kHz (SatOversampler's filters): only what the clipping adds to M linear inputs is
+// worked out at the high rate and added to the plain sound, DELAY samples late. While the inputs stay below QUIET volts the
+// clipping adds less than -170 dB, and nothing is worked out.
+template <int M> struct ClipOversampler {
+    static constexpr int F = 4, DELAY = SatOversampler::DELAY, LEN = 2 * DELAY + 2;
+    static constexpr double QUIET = 0.75;
+    double x[M][32] = {}, lin[16] = {}, g[128] = {};
+    int n = 0, loud = 0, tail = 0;
+    void reset() { *this = ClipOversampler{}; }
+    // in: the inputs; plain: the sound without clipping; peak: the largest voltage at any of the clipping points;
+    // f(u): what the clipping adds, from the inputs at the high rate
+    template <class Fn> inline double run(const double (&in)[M], double plain, double peak, Fn&& f) {
+        const auto& k = SatOversampler::kernel(F);
+        for (int m = 0; m < M; ++m) x[m][n & 31] = in[m];
+        lin[n & 15] = plain;
+        if (!(peak < QUIET)) loud = LEN;
+        if (loud > 0) {
+            --loud; tail = LEN;
+            for (int p = 0; p < F; ++p) {
+                double u[M] = {};
+                for (int i = p, j = 0; i <= 2 * k.C; i += F, ++j) for (int m = 0; m < M; ++m) u[m] += k.h[i] * x[m][(n - j) & 31];
+                g[(n * F + p) & 127] = f(u);
+            }
+        } else for (int p = 0; p < F; ++p) g[(n * F + p) & 127] = 0.0;
+        double d = 0;
+        if (tail > 0) { --tail; for (int i = 0; i <= 2 * k.C; ++i) d += k.h[i] * g[(n * F - i) & 127]; }
+        const double y = lin[(n - DELAY) & 15] + d / F;
+        n = (n + 1) & 0xffffff;
+        return y;
+    }
+};
+
 struct StripSettings {      // pot settings (what the circuit sees)
     double trimDb = 0, faderMark = 0, midA = 0.5, midRv = 25e3, low = 0.5, high = 0.5;
 };
@@ -217,9 +249,11 @@ struct Strip {
     OnePoleHP hpIn, hpG;
     MidStage mid; BaxStage bax;
     double k = 0, fader = 0;
+    int stages = 0;             // clipping stages at 4 times the rate: 0 = none (up to 0.1.2), 1 = preamp and fader, 2 = and MID, 3 = and HI/LOW
+    ClipOversampler<2> osPre; ClipOversampler<1> osMid, osBax;
     StripSettings cur{-1e9, -1e9, -1, -1, -1, -1};
     Strip() { hpIn.set(1.0 / (2 * PI * 47e3 * 2.2e-6)); apply(StripSettings{}); }
-    void reset() { hpIn.s = hpG.s = 0; mid.m.reset(); bax.m.reset(); }
+    void reset() { hpIn.s = hpG.s = 0; mid.m.reset(); bax.m.reset(); osPre.reset(); osMid.reset(); osBax.reset(); }
     void apply(const StripSettings& s) {
         if (s.trimDb != cur.trimDb) {
             double rt = trimR(s.trimDb);
@@ -234,6 +268,19 @@ struct Strip {
     inline double run(double u) {
         double v = hpIn.run(u);
         double d = hpG.run(v) * k;
+        if (stages > 0) {
+            const double fg = fader * (1 + 22e3 / 10e3), plain = 0.82 * (v + 2 * d);
+            const double in[2] = {v + d, -d};
+            const double peak = std::max({std::abs(in[0]), std::abs(d), std::abs(plain), std::abs(plain * fg)});
+            double y = osPre.run(in, plain * fg, peak, [fg](const double* q) {
+                return clip(clip(0.82 * (clip(q[0]) - clip(q[1]))) * fg) - 0.82 * (q[0] - q[1]) * fg; });
+            auto one = [](ClipOversampler<1>& o, double z) {
+                const double i1[1] = {z};
+                return o.run(i1, z, std::abs(z), [](const double* q) { return clip(q[0]) - q[0]; }); };
+            y = mid.m.run(y);
+            y = bax.m.run(stages > 1 ? one(osMid, y) : clip(y));
+            return stages > 2 ? one(osBax, y) : clip(y);
+        }
         double a = clip(v + d), b = clip(-d);
         double s = clip(0.82 * (a - b));
         s = clip(s * fader * (1 + 22e3 / 10e3));

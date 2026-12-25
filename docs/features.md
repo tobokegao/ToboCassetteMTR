@@ -9,7 +9,7 @@
 - **The tape**: tape saturation, the high-frequency loss of the head and the tape at 9.5 cm/s and at 4.75 cm/s, tape hiss, mains hum, and wow and flutter.
 - **Amounts, not just switches**: HISS, HUM and WOW/FLUT are knobs. 5 is the amount the model gives for the recorder; 0 turns them off; 10 is more than the recorder had.
 - **Calibration as on a recorder**: REC CAL and PLAY CAL trim the record and playback levels, and the TAPE LEVEL meter shows how hard the tape is driven.
-- **A panel from a 3D model**: one input strip seen from straight above, rendered in Blender. It scales from 60% to 150%.
+- **A panel from a 3D model**: one input strip seen from straight above, rendered in Blender. It scales from 50% to 150%.
 - **A bypass without a click**: BYPASS crossfades to the input, delayed by the same amount as the processed sound.
 
 ---

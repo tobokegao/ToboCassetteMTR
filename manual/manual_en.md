@@ -17,7 +17,7 @@ This plug-in is an independent work. It is not affiliated with, endorsed by, or 
 - **The tape**: tape saturation, the high-frequency loss of the head and the tape at 9.5 cm/s and at 4.75 cm/s, tape hiss, mains hum, and wow and flutter.
 - **Amounts, not just switches**: HISS, HUM and WOW/FLUT are knobs. 5 is the amount the model gives for the recorder; 0 turns them off; 10 is more than the recorder had.
 - **Calibration as on a recorder**: REC CAL and PLAY CAL trim the record and playback levels, and the TAPE LEVEL meter shows how hard the tape is driven.
-- **A panel from a 3D model**: one input strip seen from straight above, rendered in Blender. It scales from 60% to 150%.
+- **A panel from a 3D model**: one input strip seen from straight above, rendered in Blender. It scales from 50% to 150%.
 - **A bypass without a click**: BYPASS crossfades to the input, delayed by the same amount as the processed sound.
 
 ## Install
@@ -60,7 +60,7 @@ No installer or extra runtime is needed. The plug-in is not code-signed. It does
 | **TAPE switch** | **9.5**: tape at 9.5 cm/s. **OFF**: no tape (the preamp and the EQ only). **4.75**: tape at 4.75 cm/s. At 4.75 the noise reduction is not used, as on the recorder. |
 | **NR switch** | **ON**: encode before the tape and decode after it. **OFF**: no noise reduction. **ENC**: encode only, so the tape is heard as it was recorded, without decoding (brighter and more compressed). |
 | **FADER** | The channel fader, from -60 to +10 dB, before the EQ and the tape. Raising it drives the tape harder. |
-| **TAPE LEVEL meter** | The level into the tape, after REC CAL: 26 segments from -30 to +10 dB, where 0 dB is the tape's reference level. |
+| **TAPE LEVEL meter** | The level into the tape, after REC CAL: 26 segments from -30 to +10 dB, where 0 dB is the tape's reference level. The segments are yellow up to 0 dB and red above it. |
 | **REC CAL** | Record level trim, from -6 to +6 dB. **-** and **+** step by 0.1 dB (1 dB with Shift). Hold - or + to repeat. Double-click the readout to reset it to 0. |
 | **PLAY CAL** | Playback level trim, from -6 to +6 dB, used the same way as REC CAL. |
 | **BYPASS** | Turns the plug-in off and on, with a short crossfade. The key stays down while the plug-in is bypassed. |
@@ -80,7 +80,7 @@ The signal goes through the same stages as one input of the recorder:
 
 REF LEVEL sets where your DAW's levels sit on this chain: the level you set corresponds to the tape's reference level (0 dB on the TAPE LEVEL meter). The rest of the chain is fixed by the circuit, as on the recorder.
 
-The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. Tape saturation runs at four times that rate, to keep aliasing low. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
+The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. The clipping of the preamp and EQ, and the saturation of the tape, run at four times that rate to keep aliasing low. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
 
 ## Parameters for automation
 
@@ -110,11 +110,11 @@ The TAPE switch on the panel sets two parameters: Tape (off in the middle positi
 
 ## Latency and CPU
 
-The plug-in reports its delay to the DAW, which compensates for it. The delay comes from converting to and from the model's 96 kHz:
+The plug-in reports its delay to the DAW, which compensates for it. The delay comes from converting to and from the model's 96 kHz, and from the filters that keep aliasing low:
 
 {LATENCY}
 
-On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 13% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
+On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 15% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
 
 ## Tested environment and known limits
 
@@ -131,6 +131,7 @@ If something does not work, please open an [issue](https://github.com/tobokegao/
 | Problem | What to try |
 |---|---|
 | The plug-in does not appear in the DAW | Check that the whole folder `Tobo Cassette MTR.vst3` is in `C:\Program Files\Common Files\VST3\`, then re-scan the plug-ins. |
+| Windows blocks the plug-in | This may be Smart App Control in Windows 11: the plug-in is not code-signed, so it can be blocked. Windows has no way to allow a single app. The only way to use the plug-in is to turn Smart App Control off (Windows Security > App & browser control), which lowers the protection of the whole PC, so decide with care. Recent versions of Windows let you turn it on again later. See [Microsoft's explanation](https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003). |
 | The sound is distorted | Turn REF LEVEL to the right, or lower TRIM and FADER. Look at the TAPE LEVEL meter: if the top segments light up, the tape is being driven past its reference level. |
 | The sound is too quiet or too loud after driving the tape | Use OUTPUT. It changes only the volume. |
 | There is noise even with nothing playing | That is the tape hiss and the hum. Turn HISS and HUM to 0, or set the TAPE switch to OFF. |
@@ -155,7 +156,16 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 
 ## Version history
 
-### 0.1.2 ({DATE})
+### 0.1.3 ({DATE})
+
+- Driving the preamp and the EQ into clipping (with TRIM, for example) now makes much less aliasing. Sounds that do not clip stay the same.
+- The reported delay is a little longer (2.2 ms at 48 kHz; it was 1.9 ms). The DAW compensates for it.
+- The CPU load is a little higher (about 15% of one core in stereo on the development PC; 0.1.2 used about 13%).
+- The TAPE LEVEL meter is now yellow up to 0 dB and red above it.
+- The panel opens smaller (60% instead of 75%), and a 50% size has been added. Projects saved with an earlier version keep their panel size.
+- The manual explains what to do when Smart App Control in Windows 11 blocks the plug-in.
+
+### 0.1.2 (2026-12-25)
 
 - Tape saturation now has much less aliasing. Previously, with loud high notes, tones that do not belong to the sound could appear, even far below the notes. The sound of ordinary material changes only very slightly.
 - The CPU load is a little higher (about 13% of one core in stereo on the development PC; 0.1.1 used about 11%). The manual used to say 6%, which was the load of one channel.

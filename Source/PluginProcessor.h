@@ -33,7 +33,8 @@ public:
 
     juce::AudioProcessorValueTreeState apvts;
     std::atomic<float> meter[2] { 0.0f, 0.0f };     // tape level peaks for the panel (it takes them and puts 0 back)
-    float uiScale = 0.75f;                           // pixels to a panel unit; kept with the session
+    static constexpr float UI_MIN = 0.5f, UI_MAX = 1.5f, UI_DEFAULT = 0.6f;   // 0.6: about 70 % of the height of a 1080 screen
+    float uiScale = UI_DEFAULT;                           // pixels to a panel unit; kept with the session
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();

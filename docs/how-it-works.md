@@ -15,7 +15,7 @@ The signal goes through the same stages as one input of the recorder:
 
 REF LEVEL sets where your DAW's levels sit on this chain: the level you set corresponds to the tape's reference level (0 dB on the TAPE LEVEL meter). The rest of the chain is fixed by the circuit, as on the recorder.
 
-The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. Tape saturation runs at four times that rate, to keep aliasing low. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
+The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. The clipping of the preamp and EQ, and the saturation of the tape, run at four times that rate to keep aliasing low. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
 
 ---
 

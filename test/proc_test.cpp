@@ -124,10 +124,12 @@ int main() {
         check(sw2 < 1.3, "host bypass off: no step (ratio to settled)", sw2);
     }
 
-    // the tape's saturation does not fold back: a hard 9 kHz tone, what comes out between its harmonics (3 and 15 kHz)
-    {
+    // the saturation of the tape and the clipping of the preamp do not fold back: a hard 9 kHz tone, what comes out between
+    // its harmonics (3 and 15 kHz)
+    for (const bool preamp : { false, true }) {
         StripProcessor f;
         setParam(f, "hiss", 0); setParam(f, "wow", 0); setParam(f, "hum", 0); setParam(f, "nr", 0);
+        if (preamp) { setParam(f, "tape", 0); setParam(f, "trim", 20); }
         f.setPlayConfigDetails(2, 2, 48000.0, 480);
         f.prepareToPlay(48000.0, 480);
         const int len = 96000;
@@ -143,7 +145,7 @@ int main() {
             for (int i = len - 48000; i < len; ++i) { const double w = 2 * juce::MathConstants<double>::pi * hz * i / 48000; a += y[i] * std::cos(w); b2 += y[i] * std::sin(w); }
             return 20 * std::log10(std::sqrt(a * a + b2 * b2) / 24000 + 1e-12); };
         const double folded = std::max(level(3000), level(15000)) - level(9000);
-        check(folded < -80, "9 kHz at -6 dBFS: tones folded back, dB against the tone", folded);
+        check(folded < (preamp ? -50 : -80), preamp ? "9 kHz at -6 dBFS, tape off, TRIM 20: tones folded back, dB" : "9 kHz at -6 dBFS: tones folded back, dB against the tone", folded);
     }
 
     // state: save, change, restore

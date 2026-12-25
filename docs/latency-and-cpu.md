@@ -4,18 +4,18 @@
 
 ## Latency and CPU
 
-The plug-in reports its delay to the DAW, which compensates for it. The delay comes from converting to and from the model's 96 kHz:
+The plug-in reports its delay to the DAW, which compensates for it. The delay comes from converting to and from the model's 96 kHz, and from the filters that keep aliasing low:
 
 | Sample rate | Delay |
 |---|---|
-| 44.1 kHz | 89 samples (2.0 ms) |
-| 48 kHz | 90 samples (1.9 ms) |
-| 88.2 kHz | 110 samples (1.2 ms) |
-| 96 kHz | 47 samples (0.5 ms) |
-| 176.4 kHz | 206 samples (1.2 ms) |
-| 192 kHz | 224 samples (1.2 ms) |
+| 44.1 kHz | 104 samples (2.4 ms) |
+| 48 kHz | 106 samples (2.2 ms) |
+| 88.2 kHz | 141 samples (1.6 ms) |
+| 96 kHz | 80 samples (0.8 ms) |
+| 176.4 kHz | 267 samples (1.5 ms) |
+| 192 kHz | 290 samples (1.5 ms) |
 
-On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 13% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
+On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 15% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
 
 ---
 

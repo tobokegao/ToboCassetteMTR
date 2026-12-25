@@ -22,7 +22,7 @@ int main (int argc, char** argv)
     p.prepareToPlay (48000.0, 512);
     auto set = [&p] (const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };
 
-    for (float sc : { 0.75f, 1.5f })
+    for (float sc : { 0.5f, 0.6f, 0.75f, 1.5f })
     {
         p.uiScale = sc;
         std::unique_ptr<juce::AudioProcessorEditor> e (p.createEditor());
@@ -65,7 +65,7 @@ int main (int argc, char** argv)
         static_cast<StripEditor*> (e3.get())->showAbout();
         save (*e3, out.getChildFile ("panel_about_100.png"));
     }
-    for (float sc : { 0.75f, 1.5f })
+    for (float sc : { 0.5f, 0.6f, 0.75f, 1.5f })
     {
         p.uiScale = sc;
         std::unique_ptr<juce::AudioProcessorEditor> e2 (p.createEditor());

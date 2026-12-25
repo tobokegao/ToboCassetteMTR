@@ -54,7 +54,7 @@ public:
 class StripAbout : public juce::Component
 {
 public:
-    float zoom = 0.75f;
+    float zoom = StripProcessor::UI_DEFAULT;
     void paint (juce::Graphics&) override;
     void mouseDown (const juce::MouseEvent&) override { setVisible (false); }
 };
@@ -83,7 +83,7 @@ private:
     void stepCal (int k, float step);
 
     StripProcessor& proc;
-    float Z = 0.75f;
+    float Z = StripProcessor::UI_DEFAULT;
     CapLook looks[5] { CapLook ("red"), CapLook ("green"), CapLook ("white"), CapLook ("blue"), CapLook ("orange") };
     juce::Slider knob[10];
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> knobAtt[10];

@@ -76,6 +76,7 @@ public:
             ch.down.prepare(96000, host);
             ch.dryDl.assign(coeffs::FLUT_BASE, 0.0);
             ch.tapeA.osf = ch.tapeB.osf = ch.tapeS.osf = satOversampling;
+            ch.strip.stages = clipStages;
             ch.core.reserve(16);
             ch.outRing.assign(1 << 14, 0.0);
             ch.produced = 0;
@@ -89,12 +90,13 @@ public:
         bool pass = chans.empty() || chans[0].up.passthrough;
         double lag = pass ? 0.0 : chans[0].up.half + chans[0].down.half / r;
         ringDelay = pass ? 0 : (int)std::ceil(lag) + 2;
-        latency = ringDelay + (int)std::lround(coeffs::FLUT_BASE / r);
+        latency = ringDelay + (int)std::lround((coeffs::FLUT_BASE + clipStages * SatOversampler::DELAY) / r);
         hostCount = 0;
         initSmoothers();
     }
     int latencySamples() const { return latency; }
     int satOversampling = 4;                // of the tape's saturation: 1 (up to 0.1.1), 2 or 4 times 96 kHz; set before prepare()
+    int clipStages = 3;                     // of the strip's clipping, at 4 times 96 kHz: 0 (up to 0.1.2) .. 3 = all; 11 samples of 96 kHz of delay each; set before prepare()
     bool idle = true;                       // stop the paths that are not heard (tests can turn it off)
     static constexpr int WARM = 4800;       // 50 ms at 96 kHz: a woken path runs unheard this long
     static constexpr int RAMP = 3840;       // its input fades in over the first 40 ms (no cold onset for the NR's control)

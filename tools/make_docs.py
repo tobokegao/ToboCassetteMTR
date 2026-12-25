@@ -39,10 +39,10 @@ def source(lang, date):
 
 
 # the delay the plug-in reports (ProcTest.exe prints it), in samples
-LATENCY = {'en': [('44.1 kHz', '89 samples (2.0 ms)'), ('48 kHz', '90 samples (1.9 ms)'), ('88.2 kHz', '110 samples (1.2 ms)'),
-                  ('96 kHz', '47 samples (0.5 ms)'), ('176.4 kHz', '206 samples (1.2 ms)'), ('192 kHz', '224 samples (1.2 ms)')],
-           'ja': [('44.1 kHz', '89サンプル（2.0 ms）'), ('48 kHz', '90サンプル（1.9 ms）'), ('88.2 kHz', '110サンプル（1.2 ms）'),
-                  ('96 kHz', '47サンプル（0.5 ms）'), ('176.4 kHz', '206サンプル（1.2 ms）'), ('192 kHz', '224サンプル（1.2 ms）')]}
+LATENCY = {'en': [('44.1 kHz', '104 samples (2.4 ms)'), ('48 kHz', '106 samples (2.2 ms)'), ('88.2 kHz', '141 samples (1.6 ms)'),
+                  ('96 kHz', '80 samples (0.8 ms)'), ('176.4 kHz', '267 samples (1.5 ms)'), ('192 kHz', '290 samples (1.5 ms)')],
+           'ja': [('44.1 kHz', '104サンプル（2.4 ms）'), ('48 kHz', '106サンプル（2.2 ms）'), ('88.2 kHz', '141サンプル（1.6 ms）'),
+                  ('96 kHz', '80サンプル（0.8 ms）'), ('176.4 kHz', '267サンプル（1.5 ms）'), ('192 kHz', '290サンプル（1.5 ms）')]}
 HEAD = {'en': '| Sample rate | Delay |' + chr(10) + '|---|---|', 'ja': '| サンプリング周波数 | 遅れ |' + chr(10) + '|---|---|'}
 
 

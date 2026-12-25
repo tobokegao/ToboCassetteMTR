@@ -126,8 +126,8 @@ void StripProcessor::setStateInformation (const void* data, int size)
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto st = juce::ValueTree::fromXml (*xml);
-            const float s = (float) (double) st.getProperty ("uiScale", 0.75);
-            uiScale = std::isfinite (s) ? juce::jlimit (0.6f, 1.5f, s) : 0.75f;
+            const float s = (float) (double) st.getProperty ("uiScale", (double) UI_DEFAULT);
+            uiScale = std::isfinite (s) ? juce::jlimit (UI_MIN, UI_MAX, s) : UI_DEFAULT;
             apvts.replaceState (st);
         }
 }

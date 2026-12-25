@@ -21,7 +21,7 @@
 | **TAPE switch** | **9.5**: tape at 9.5 cm/s. **OFF**: no tape (the preamp and the EQ only). **4.75**: tape at 4.75 cm/s. At 4.75 the noise reduction is not used, as on the recorder. |
 | **NR switch** | **ON**: encode before the tape and decode after it. **OFF**: no noise reduction. **ENC**: encode only, so the tape is heard as it was recorded, without decoding (brighter and more compressed). |
 | **FADER** | The channel fader, from -60 to +10 dB, before the EQ and the tape. Raising it drives the tape harder. |
-| **TAPE LEVEL meter** | The level into the tape, after REC CAL: 26 segments from -30 to +10 dB, where 0 dB is the tape's reference level. |
+| **TAPE LEVEL meter** | The level into the tape, after REC CAL: 26 segments from -30 to +10 dB, where 0 dB is the tape's reference level. The segments are yellow up to 0 dB and red above it. |
 | **REC CAL** | Record level trim, from -6 to +6 dB. **-** and **+** step by 0.1 dB (1 dB with Shift). Hold - or + to repeat. Double-click the readout to reset it to 0. |
 | **PLAY CAL** | Playback level trim, from -6 to +6 dB, used the same way as REC CAL. |
 | **BYPASS** | Turns the plug-in off and on, with a short crossfade. The key stays down while the plug-in is bypassed. |
