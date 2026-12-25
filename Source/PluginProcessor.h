@@ -11,11 +11,13 @@ public:
     void releaseResources() override {}
     bool isBusesLayoutSupported (const BusesLayout&) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
     // "bypass" is not offered to the host as its bypass: REAPER then keeps it for itself and the panel's BYPASS key
-    // could not turn it on (seen 2026-11-29). The host's own bypass stays separate.
+    // could not turn it on (seen 2026-11-29). The host's own bypass stays separate (processBlockBypassed) and does
+    // the same thing: the input, delayed by the latency, with a crossfade.
 
     const juce::String getName() const override { return "Tobo Cassette MTR"; }
     bool acceptsMidi() const override { return false; }
@@ -36,11 +38,13 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout layout();
     mtr::Params readParams() const;
+    void run (juce::AudioBuffer<float>&, bool hostBypass);
     mtr::Core core;
     // bypass: the input delayed by the latency, crossfaded with the processed signal
     juce::AudioBuffer<float> dryDelay, dryBlock;
     int dryPos = 0, latency = 0;
     double wet = 1.0, wetStep = 0.0;
+    bool snapWet = true;                             // the first block after prepareToPlay starts without a fade
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StripProcessor)
 };

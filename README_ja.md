@@ -30,14 +30,14 @@ Tobo Cassette MTRは、Windows用の無料のVST3エフェクトです。1990年
 
 ## インストール
 
-1. [最新のリリース](https://github.com/tobokegao/ToboCassetteMTR/releases/latest)から`ToboCassetteMTR_0.1.0_win64.zip`をダウンロードして展開します。
+1. [最新のリリース](https://github.com/tobokegao/ToboCassetteMTR/releases/latest)から`ToboCassetteMTR_0.1.1_win64.zip`をダウンロードして展開します。
 2. `Tobo Cassette MTR.vst3`フォルダーを（中のファイルだけでなくフォルダーごと）`C:\Program Files\Common Files\VST3\`にコピーします。
 3. DAWを起動して、新しいプラグインをスキャンさせます。REAPERでは`Options` > `Preferences` > `Plug-ins` > `VST` > `Re-scan`です。
 4. **Tobo Cassette MTR**（Tobokegao）として表示されます。
 
 更新するときは、DAWを閉じてからフォルダーを新しいものと入れ替えてください。アンインストールはフォルダーを消すだけです。
 
-インストーラーや追加のランタイムは必要ありません。プラグインにはコード署名をしていません。
+インストーラーや追加のランタイムは必要ありません。コード署名はしていません。プラグインはインターネットに接続せず、独自のファイルの読み書きもしません。設定はDAWのプロジェクトに保存されます。（土台のJUCEがWindowsの通信用ライブラリーを読み込みますが、プラグインは使いません。）
 
 ## すぐに使う
 
@@ -112,6 +112,8 @@ REF LEVELは、DAWのレベルがこの通り道のどこに来るかを決め�
 | Output | -24から+24 dB | 0 dB |
 | Bypass | off、on | off |
 
+**Bypass**は、パネルのBYPASSキーです。DAWによっては、DAW側のBypassも並んで表示されます。どちらも働きは同じです。
+
 パネルのTAPEスイッチは、Tape（中央の位置でoff）とTape Speedの2つのパラメーターを動かします。
 
 ## 遅れとCPU
@@ -136,6 +138,8 @@ REF LEVELは、DAWのレベルがこの通り道のどこに来るかを決め�
 - スイッチ（TAPE・NR）は、動かしてから約50 ms後に効きます。
 - ヒスはランダムなノイズです。HISSが0より大きいと、同じプロジェクトを書き出しても毎回わずかに違う音になります。
 - Windows専用です。macOS版はまだありません。
+
+うまく動かないときは、DAWの名前とバージョンを添えて[issue](https://github.com/tobokegao/ToboCassetteMTR/issues)でお知らせください。
 
 ## 困ったとき
 
@@ -165,6 +169,11 @@ Tobo Cassette MTRは、GNU Affero General Public Licenseのバージョン3以�
 VSTはSteinberg Media Technologies GmbHの登録商標です。
 
 ## 更新履歴
+
+### 0.1.1（2026-12-25）
+
+- DAWからバイパスしたときの、音のタイミングを直しました。バイパス中もプラグインを動かし続けるDAWでは、報告した遅れの分（48 kHzで1.9 ms）だけ音が早く出ていました。パネルのBYPASSキーでは、この問題は起きていませんでした。
+- DAWからのバイパスも、BYPASSキーと同じクロスフェードで切り替わるようにしました。
 
 ### 0.1.0（2026-11-29）
 

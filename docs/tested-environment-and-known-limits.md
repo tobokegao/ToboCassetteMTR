@@ -10,6 +10,8 @@
 - The hiss is random noise. Two renders of the same project differ slightly when HISS is above 0.
 - Windows only. There is no macOS version yet.
 
+If something does not work, please open an [issue](https://github.com/tobokegao/ToboCassetteMTR/issues) with the name and version of your DAW.
+
 ---
 
 ← [Latency and CPU](latency-and-cpu.md)   |   [Contents](../README.md#documentation)   |   [Troubleshooting](troubleshooting.md) →

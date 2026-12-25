@@ -24,6 +24,8 @@
 | Output | -24 to +24 dB | 0 dB |
 | Bypass | off, on | off |
 
+**Bypass** is the BYPASS key on the panel. Some DAWs list a second Bypass, which is the DAW's own. Both do the same thing.
+
 The TAPE switch on the panel sets two parameters: Tape (off in the middle position) and Tape Speed.
 
 ---

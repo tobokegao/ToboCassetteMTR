@@ -91,6 +91,39 @@ int main() {
     for (int i = (int)(5.4 * rate); i < total; ++i) err = std::max(err, (double)std::abs(outL[i] - inL[i - lat]));
     check(err < 1e-6, "bypassed output = input delayed by the reported latency (max error)", err);
 
+    // the host's own bypass (processBlockBypassed), switched on and off in the middle: same delay, no click
+    for (double r : {44100.0, 48000.0, 96000.0, 192000.0}) {
+        StripProcessor h;
+        setParam(h, "hiss", 0); setParam(h, "wow", 0);
+        h.setPlayConfigDetails(2, 2, r, 512);
+        h.prepareToPlay(r, 512);
+        const int hl = h.getLatencySamples(), len = (int)(r * 1.5), on = (int)(r * 0.8), off = (int)(r * 1.2);
+        std::vector<float> x(len), y(len);
+        for (int i = 0; i < len; ++i) x[i] = (float)(0.1 * std::sin(2 * juce::MathConstants<double>::pi * 220 * i / r));
+        int from = -1, to = -1;
+        std::mt19937 rg(3);
+        for (int at = 0; at < len;) {
+            const int n = std::min(len - at, 1 + (int)(rg() % 700));
+            juce::AudioBuffer<float> hb(2, n);
+            for (int c = 0; c < 2; ++c) hb.copyFrom(c, 0, x.data() + at, n);
+            const bool byp = at >= on && at < off;
+            if (byp && from < 0) from = at;
+            if (!byp && from >= 0 && to < 0) to = at;
+            if (byp) h.processBlockBypassed(hb, midi); else h.processBlock(hb, midi);
+            std::copy(hb.getReadPointer(0), hb.getReadPointer(0) + n, y.begin() + at);
+            at += n;
+        }
+        double he = 0;
+        for (int i = from + (int)(0.013 * r); i < to; ++i) he = std::max(he, (double)std::abs(y[i] - x[i - hl]));
+        std::printf("   %.0f Hz, delay %d:\n", r, hl);
+        check(he < 1e-6, "host bypass: output = input delayed by the reported latency (max error)", he);
+        const double settled = std::max(maxStep(y, from - (int)(0.1 * r), from - 10), maxStep(y, from + (int)(0.05 * r), to - 10));
+        const double sw = maxStep(y, from - 10, from + (int)(0.02 * r)) / settled;
+        check(sw < 1.3, "host bypass on: no step (ratio to settled)", sw);
+        const double sw2 = maxStep(y, to - 10, to + (int)(0.02 * r)) / settled;
+        check(sw2 < 1.3, "host bypass off: no step (ratio to settled)", sw2);
+    }
+
     // state: save, change, restore
     juce::MemoryBlock mb;
     p.getStateInformation(mb);

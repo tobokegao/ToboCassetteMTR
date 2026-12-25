@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VST = ROOT / 'build' / 'ToboCassetteMTR_artefacts' / 'Release' / 'VST3' / 'Tobo Cassette MTR.vst3'
-README = r'''Tobo Cassette MTR {ver} - one input of a 1990s cassette multitrack as a plug-in (VST3, 64-bit Windows)
+README = r'''Tobo Cassette MTR {ver} (VST3, 64-bit Windows)
 https://github.com/tobokegao/ToboCassetteMTR
 
 Install: copy the folder "Tobo Cassette MTR.vst3" (the whole folder) to

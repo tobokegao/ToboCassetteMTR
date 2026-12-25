@@ -29,7 +29,7 @@ This plug-in is an independent work. It is not affiliated with, endorsed by, or 
 
 To update, close the DAW and replace the folder with the new one. To uninstall, delete the folder.
 
-No installer or extra runtime is needed. The plug-in is not code-signed.
+No installer or extra runtime is needed. The plug-in is not code-signed. It does not connect to the internet, and it does not read or write files of its own; its settings are saved in the DAW project. (JUCE, the framework it is built with, links the networking libraries of Windows, but the plug-in does not use them.)
 
 ## Quick start
 
@@ -104,6 +104,8 @@ The model runs inside the plug-in at 96 kHz, whatever the project's sample rate.
 | Output | -24 to +24 dB | 0 dB |
 | Bypass | off, on | off |
 
+**Bypass** is the BYPASS key on the panel. Some DAWs list a second Bypass, which is the DAW's own. Both do the same thing.
+
 The TAPE switch on the panel sets two parameters: Tape (off in the middle position) and Tape Speed.
 
 ## Latency and CPU
@@ -121,6 +123,8 @@ On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used 
 - A switch (TAPE, NR) takes effect about 50 ms after it is moved.
 - The hiss is random noise. Two renders of the same project differ slightly when HISS is above 0.
 - Windows only. There is no macOS version yet.
+
+If something does not work, please open an [issue](https://github.com/tobokegao/ToboCassetteMTR/issues) with the name and version of your DAW.
 
 ## Troubleshooting
 
@@ -151,6 +155,11 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 
 ## Version history
 
-### {VERSION} ({DATE})
+### 0.1.1 ({DATE})
+
+- Fixed the timing of the sound when the plug-in is bypassed from the DAW. In DAWs that keep running a bypassed plug-in, the sound came out too early by the reported delay (1.9 ms at 48 kHz). The BYPASS key on the panel was not affected.
+- Bypassing from the DAW now uses the same crossfade as the BYPASS key.
+
+### 0.1.0 (2026-11-29)
 
 - First release.

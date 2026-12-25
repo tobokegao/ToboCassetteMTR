@@ -72,9 +72,13 @@ void StripProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     dryPos = 0;
     wet = apvts.getRawParameterValue ("bypass")->load() > 0.5f ? 0.0 : 1.0;
     wetStep = 1.0 / (0.012 * sampleRate);
+    snapWet = true;
 }
 
-void StripProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer&)
+void StripProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuffer&) { run (buf, false); }
+void StripProcessor::processBlockBypassed (juce::AudioBuffer<float>& buf, juce::MidiBuffer&) { run (buf, true); }
+
+void StripProcessor::run (juce::AudioBuffer<float>& buf, bool hostBypass)
 {
     juce::ScopedNoDenormals noDenormals;
     const int nch = juce::jmin (buf.getNumChannels(), getTotalNumOutputChannels());
@@ -82,15 +86,16 @@ void StripProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuff
     if (dryBlock.getNumSamples() < n || dryBlock.getNumChannels() < nch)
         dryBlock.setSize (juce::jmax (nch, 1), n, false, false, true);     // a host that sends more than it said
     for (int c = 0; c < nch; ++c) dryBlock.copyFrom (c, 0, buf, c, 0, n);
+    const bool bypass = hostBypass || apvts.getRawParameterValue ("bypass")->load() > 0.5f;
+    if (snapWet && n > 0) { wet = bypass ? 0.0 : 1.0; snapWet = false; }
     core.setParams (readParams());
-    core.process (buf.getArrayOfWritePointers(), nch, n);
+    core.process (buf.getArrayOfWritePointers(), nch, n);     // bypassed too: started again from an old state it would click
     for (int c = 0; c < 2; ++c)
     {
         const float pk = (float) core.takePeak (juce::jmin (c, nch - 1));
         float was = meter[c].load();
         while (pk > was && ! meter[c].compare_exchange_weak (was, pk)) {}
     }
-    const bool bypass = apvts.getRawParameterValue ("bypass")->load() > 0.5f;
     const int L = dryDelay.getNumSamples();
     for (int i = 0; i < n; ++i)
     {
