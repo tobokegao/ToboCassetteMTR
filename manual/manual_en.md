@@ -80,7 +80,7 @@ The signal goes through the same stages as one input of the recorder:
 
 REF LEVEL sets where your DAW's levels sit on this chain: the level you set corresponds to the tape's reference level (0 dB on the TAPE LEVEL meter). The rest of the chain is fixed by the circuit, as on the recorder.
 
-The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
+The model runs inside the plug-in at 96 kHz, whatever the project's sample rate. Tape saturation runs at four times that rate, to keep aliasing low. When a switch changes, the new path starts quietly in the background and is crossfaded in after about 50 ms, so switching does not click.
 
 ## Parameters for automation
 
@@ -114,7 +114,7 @@ The plug-in reports its delay to the DAW, which compensates for it. The delay co
 
 {LATENCY}
 
-On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 6% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
+On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 13% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
 
 ## Tested environment and known limits
 
@@ -155,7 +155,12 @@ VST is a registered trademark of Steinberg Media Technologies GmbH.
 
 ## Version history
 
-### 0.1.1 ({DATE})
+### 0.1.2 ({DATE})
+
+- Tape saturation now has much less aliasing. Previously, with loud high notes, tones that do not belong to the sound could appear, even far below the notes. The sound of ordinary material changes only very slightly.
+- The CPU load is a little higher (about 13% of one core in stereo on the development PC; 0.1.1 used about 11%). The manual used to say 6%, which was the load of one channel.
+
+### 0.1.1 (2026-12-25)
 
 - Fixed the timing of the sound when the plug-in is bypassed from the DAW. In DAWs that keep running a bypassed plug-in, the sound came out too early by the reported delay (1.9 ms at 48 kHz). The BYPASS key on the panel was not affected.
 - Bypassing from the DAW now uses the same crossfade as the BYPASS key.

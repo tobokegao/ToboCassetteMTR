@@ -124,6 +124,28 @@ int main() {
         check(sw2 < 1.3, "host bypass off: no step (ratio to settled)", sw2);
     }
 
+    // the tape's saturation does not fold back: a hard 9 kHz tone, what comes out between its harmonics (3 and 15 kHz)
+    {
+        StripProcessor f;
+        setParam(f, "hiss", 0); setParam(f, "wow", 0); setParam(f, "hum", 0); setParam(f, "nr", 0);
+        f.setPlayConfigDetails(2, 2, 48000.0, 480);
+        f.prepareToPlay(48000.0, 480);
+        const int len = 96000;
+        std::vector<float> y(len);
+        for (int at = 0; at < len; at += 480) {
+            juce::AudioBuffer<float> fb(2, 480);
+            for (int c = 0; c < 2; ++c) for (int i = 0; i < 480; ++i) fb.setSample(c, i, (float)(0.5 * std::sin(2 * juce::MathConstants<double>::pi * 9000 * (at + i) / 48000)));
+            f.processBlock(fb, midi);
+            std::copy(fb.getReadPointer(0), fb.getReadPointer(0) + 480, y.begin() + at);
+        }
+        auto level = [&](double hz) {       // the last second: whole cycles of every tone looked at
+            double a = 0, b2 = 0;
+            for (int i = len - 48000; i < len; ++i) { const double w = 2 * juce::MathConstants<double>::pi * hz * i / 48000; a += y[i] * std::cos(w); b2 += y[i] * std::sin(w); }
+            return 20 * std::log10(std::sqrt(a * a + b2 * b2) / 24000 + 1e-12); };
+        const double folded = std::max(level(3000), level(15000)) - level(9000);
+        check(folded < -80, "9 kHz at -6 dBFS: tones folded back, dB against the tone", folded);
+    }
+
     // state: save, change, restore
     juce::MemoryBlock mb;
     p.getStateInformation(mb);

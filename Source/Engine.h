@@ -208,7 +208,49 @@ struct TapeSpeed { const double *emphB, *emphA, *head, *hiss; double hissGain; }
 inline const TapeSpeed& speed95() { static const TapeSpeed s{coeffs::EMPH_B, coeffs::EMPH_A, coeffs::HEAD_SOS, coeffs::HISS_SOS, coeffs::HISS_GAIN}; return s; }
 inline const TapeSpeed& speed475() { static const TapeSpeed s{coeffs::EMPH_B_S, coeffs::EMPH_A_S, coeffs::HEAD_SOS_S, coeffs::HISS_SOS_S, coeffs::HISS_GAIN_S}; return s; }
 
+// The saturation at 2 or 4 times 96 kHz, so that its harmonics do not fold back into the audible range (the 7th of
+// 13 kHz came out at 2.6 kHz). Only what the saturation adds, f(x) - x, goes through the filters; the sound itself is
+// only delayed, so a sound too soft to saturate stays as it is. The filters (Kaiser windowed sinc, linear phase) keep
+// what is below 22 kHz and take out what would fold there (from 74 kHz up).
+struct SatOversampler {
+    static constexpr int DELAY = 11;            // in samples at 96 kHz; taken back in the tape's delay line
+    struct Kernel {
+        int F, C; double h[2 * 2 * DELAY + 1];  // F = how many times, C = the centre tap
+        explicit Kernel(int f) : F(f), C(DELAY * f / 2) {
+            const double beta = 8.6;
+            auto i0 = [](double x) { double s = 1, t = 1; for (int k = 1; k < 50; ++k) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; } return s; };
+            for (int i = 0; i <= 2 * C; ++i) {
+                const double x = double(i - C) / F, r = double(i - C) / (C + 1);
+                h[i] = (i == C ? 1.0 : std::sin(PI * x) / (PI * x)) * i0(beta * std::sqrt(1 - r * r)) / i0(beta);
+            }
+            for (int p = 0; p < F; ++p) {       // every phase passes a steady level unchanged
+                double s = 0; for (int i = p; i <= 2 * C; i += F) s += h[i];
+                for (int i = p; i <= 2 * C; i += F) h[i] /= s;
+            }
+        }
+    };
+    static const Kernel& kernel(int f) { static const Kernel k2(2), k4(4); return f == 4 ? k4 : k2; }
+    double x[16] = {}, g[64] = {};              // the input; what the saturation adds, at the high rate
+    int n = 0;
+    void reset() { std::fill(x, x + 16, 0.0); std::fill(g, g + 64, 0.0); n = 0; }
+    template <class Fn> inline double run(double in, const Kernel& k, Fn&& f) {
+        x[n & 15] = in;
+        for (int p = 0; p < k.F; ++p) {
+            double u = 0;
+            for (int i = p, j = 0; i <= 2 * k.C; i += k.F, ++j) u += k.h[i] * x[(n - j) & 15];
+            g[(n * k.F + p) & 63] = f(u) - u;
+        }
+        double d = 0;
+        for (int i = 0; i <= 2 * k.C; ++i) d += k.h[i] * g[(n * k.F - i) & 63];
+        const double y = x[(n - DELAY) & 15] + d / k.F;
+        n = (n + 1) & 0xffffff;
+        return y;
+    }
+};
+
 struct Tape {
+    int osf = 1;                                // how many times 96 kHz the saturation runs at: 1, 2 or 4
+    SatOversampler over;
     const TapeSpeed* sp = &speed95();
     // record emphasis / de-emphasis (first order)
     double e_x1 = 0, e_y1 = 0, d_x1 = 0, d_y1 = 0;
@@ -220,7 +262,7 @@ struct Tape {
 
     explicit Tape(uint64_t seed = 0, const TapeSpeed& s = speed95()) : sp(&s), rng(seed) { reset(seed); }
     void reset(uint64_t seed) {
-        e_x1 = e_y1 = d_x1 = d_y1 = 0;
+        e_x1 = e_y1 = d_x1 = d_y1 = 0; over.reset();
         for (auto& q : head) q = Sec{};
         for (auto& q : hiss) q = Sec{};
         if (dl.size() == 4096) std::fill(dl.begin(), dl.end(), 0.0); else dl.assign(4096, 0.0);   // no allocation on a path wake
@@ -239,7 +281,7 @@ struct Tape {
         if (sat) {
             double e = (B[0] * v + B[1] * e_x1 - A[1] * e_y1) / A[0];
             e_x1 = v; e_y1 = e;
-            double s = fsat(e);
+            double s = osf > 1 ? over.run(e, SatOversampler::kernel(osf), [](double u) { return fsat(u); }) : fsat(e);
             double dd = (A[0] * s + A[1] * d_x1 - B[1] * d_y1) / B[0];
             d_x1 = s; d_y1 = dd;
             v = dd;
@@ -247,12 +289,13 @@ struct Tape {
         // delay line with a fixed base delay; flutter moves the read position around it
         const int N = (int)dl.size(), MASK = N - 1;   // N is a power of two
         dl[wpos] = v;
+        const int base = coeffs::FLUT_BASE - (sat && osf > 1 ? SatOversampler::DELAY : 0);
         if (offset == 0.0) {                         // no flutter: the plain base delay
-            v = dl[(wpos - coeffs::FLUT_BASE) & MASK];
+            v = dl[(wpos - base) & MASK];
             if (++wpos == N) wpos = 0;
             return post(v, pbGain, noiseGain);
         }
-        double pos = -(double)coeffs::FLUT_BASE + offset;   // relative to the sample just written
+        double pos = -(double)base + offset;   // relative to the sample just written
         double fl = std::floor(pos);
         int i0 = (int)fl;
         double fr = pos - fl;

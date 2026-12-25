@@ -65,6 +65,7 @@ class Core {
 public:
     void prepare(double hostRate, int numChannels) {
         host = (int)std::lround(hostRate);
+        (void)SatOversampler::kernel(2);    // these tables too
         (void)Tape::sinc();                 // build the interpolation table here, not on the audio thread
         chans.clear();
         chans.reserve(numChannels);
@@ -74,6 +75,7 @@ public:
             ch.up.prepare(host, 96000);
             ch.down.prepare(96000, host);
             ch.dryDl.assign(coeffs::FLUT_BASE, 0.0);
+            ch.tapeA.osf = ch.tapeB.osf = ch.tapeS.osf = satOversampling;
             ch.core.reserve(16);
             ch.outRing.assign(1 << 14, 0.0);
             ch.produced = 0;
@@ -92,6 +94,7 @@ public:
         initSmoothers();
     }
     int latencySamples() const { return latency; }
+    int satOversampling = 4;                // of the tape's saturation: 1 (up to 0.1.1), 2 or 4 times 96 kHz; set before prepare()
     bool idle = true;                       // stop the paths that are not heard (tests can turn it off)
     static constexpr int WARM = 4800;       // 50 ms at 96 kHz: a woken path runs unheard this long
     static constexpr int RAMP = 3840;       // its input fades in over the first 40 ms (no cold onset for the NR's control)

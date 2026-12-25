@@ -15,7 +15,7 @@ The plug-in reports its delay to the DAW, which compensates for it. The delay co
 | 176.4 kHz | 206 samples (1.2 ms) |
 | 192 kHz | 224 samples (1.2 ms) |
 
-On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 6% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
+On the development PC, one instance (stereo, 44.1 kHz, noise reduction on) used about 13% of one CPU core. Paths that are not heard are stopped, so OFF positions cost less.
 
 ---
 

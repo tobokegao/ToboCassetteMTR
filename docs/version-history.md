@@ -4,6 +4,11 @@
 
 ## Version history
 
+### 0.1.2 (2026-12-25)
+
+- Tape saturation now has much less aliasing. Previously, with loud high notes, tones that do not belong to the sound could appear, even far below the notes. The sound of ordinary material changes only very slightly.
+- The CPU load is a little higher (about 13% of one core in stereo on the development PC; 0.1.1 used about 11%). The manual used to say 6%, which was the load of one channel.
+
 ### 0.1.1 (2026-12-25)
 
 - Fixed the timing of the sound when the plug-in is bypassed from the DAW. In DAWs that keep running a bypassed plug-in, the sound came out too early by the reported delay (1.9 ms at 48 kHz). The BYPASS key on the panel was not affected.
